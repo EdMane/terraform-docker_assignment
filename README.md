@@ -14,28 +14,6 @@ This project uses Terraform with the Docker provider to provision two containers
 
 Nginx forwards requests to Flask by container name (`proxy_pass http://flask:5000`). Docker's built-in DNS resolves the name on the custom network, so no IP addresses are hardcoded.
 
-```
-Host (127.0.0.1:8080) ──► my-nginx :80 ──► flask :5000
-                          └──────── app_net ────────┘
-```
-
-## Project Structure
-
-```
-terraform-docker_assignment/
-├── .gitignore
-├── README.md
-└── terraform/
-    ├── main.tf               # network, images, containers
-    ├── .terraform.lock.hcl   # pinned provider version
-    ├── app/
-    │   ├── app.py            # Flask app: / and /health
-    │   ├── requirements.txt
-    │   └── Dockerfile        # builds the Flask image
-    └── nginx/
-        └── default.conf      # reverse-proxy config (bind-mounted)
-```
-
 ## Prerequisites
 
 - Terraform
