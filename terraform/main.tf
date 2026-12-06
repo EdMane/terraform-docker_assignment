@@ -18,7 +18,7 @@ resource "docker_network" "app_net" {
 # docker_image is the resource type
 resource "docker_image" "nginx" {
   name         = "nginx:latest" # image to pull
-  keep_locally = false # false means that Terraform deletes the image when I run terraform destroy
+  keep_locally = false          # false means that Terraform deletes the image when I run terraform destroy
 }
 
 
