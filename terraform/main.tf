@@ -8,14 +8,19 @@ terraform {
 }
 provider "docker" {}
 
+
+# block makes terraform create a docker network
 resource "docker_network" "app_net" {
   name = "app_net"
 }
 
+# pull the Nginx image from Docker Hub onto my machine
+# docker_image is the resource type
 resource "docker_image" "nginx" {
-  name         = "nginx:latest"
-  keep_locally = false
+  name         = "nginx:latest" # image to pull
+  keep_locally = false # false means that Terraform deletes the image when I run terraform destroy
 }
+
 
 resource "docker_container" "nginx" {
   image = docker_image.nginx.image_id
