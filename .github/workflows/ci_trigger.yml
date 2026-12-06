@@ -5,7 +5,7 @@ on: push # works on push events to repo
 jobs: 
   terraform:
     runs-on: ubuntu-latest
-    default:
+    defaults:
       working-directory: ./terraform # set working directory to terraform folder
     
     steps:
