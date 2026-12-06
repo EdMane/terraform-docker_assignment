@@ -6,7 +6,8 @@ jobs:
   terraform:
     runs-on: ubuntu-latest
     defaults:
-      working-directory: terraform # set working directory to terraform folder
+      run:
+        working-directory: terraform # set working directory to terraform folder
     
     steps:
       - name: Checkout Repository
