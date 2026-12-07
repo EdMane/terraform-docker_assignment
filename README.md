@@ -1,69 +1,41 @@
-# Terraform Docker Assignment – Option 1: Secure Web Application
+# Terraform + Docker CI/CD Pipeline
 
-## Selected Option
+A Flask app behind an Nginx reverse proxy, deployed to local Docker with Terraform and automated with GitHub Actions.
 
-**Option 1: Secure Web Application (Nginx + Flask)**
-Industry focus: application security and reverse proxies.
+## How It Works
 
-## Purpose
+- **Nginx** (`my-nginx`) is the only exposed container, on `127.0.0.1:8080`.
+- **Flask** (`flask`) is private and reachable only through Nginx over the `app_net` network.
+- **GitHub Actions** runs on every push to `main`: builds the Flask image, deploys it with `terraform apply`, tests `/health`, then runs `terraform destroy`.
 
-This project uses Terraform with the Docker provider to provision two containers on a user-defined Docker network:
+## Project Structure
 
-- **`my-nginx`**: an Nginx reverse proxy. It is the only container exposed to the host, and it is bound to `127.0.0.1:8080` so that only the local machine can reach it. Its configuration (`nginx/default.conf`) is bind-mounted from the host as read-only.
-- **`flask`**: a Flask application (served by Gunicorn as a non-root user) with `/` and `/health` endpoints. It has no published ports, so it is reachable only over the private network `app_net`.
-
-Nginx forwards requests to Flask by container name (`proxy_pass http://flask:5000`). Docker's built-in DNS resolves the name on the custom network, so no IP addresses are hardcoded.
-
-## Prerequisites
-
-- Terraform
-- Docker (running; `docker ps` should work without errors)
+```
+.github/workflows/ci_trigger.yml   # CI/CD workflow
+terraform/
+├── main.tf                        # network, images, containers
+├── app/                           # Flask app + Dockerfile
+└── nginx/default.conf             # reverse-proxy config
+```
 
 ## Deploy
 
 ```bash
 cd terraform
 terraform init
-terraform fmt
-terraform validate
-terraform plan      # Plan: 5 to add
-terraform apply     # type "yes"
+terraform apply
 ```
 
 ## Test
 
 ```bash
-# Both containers are running; only Nginx is published (127.0.0.1:8080->80/tcp)
-docker ps
-
-# Both containers are attached to the custom network
-docker network inspect app_net
-
-# Required check: request reaches Flask through Nginx
+docker ps                             # both containers running
 curl http://localhost:8080/health     # {"status":"ok"}
-curl -i http://localhost:8080/health  # "Server: nginx" header + Flask's JSON body
-curl http://localhost:8080/           # {"message":"Hello from Flask behind Nginx"}
-
-# Container name resolves over the custom network (no hardcoded IPs)
-docker exec my-nginx getent hosts flask
-
-# Flask received the proxied requests from Nginx
-docker logs flask --tail 3
-
-# Flask's port is private: this should fail (connection refused)
-curl http://localhost:5000/health
-
-# Flask runs as a non-root user
-docker exec flask whoami              # appuser
-
-# Infrastructure matches the configuration
-terraform plan                        # No changes
+curl http://localhost:5000/health     # fails: Flask is private
 ```
 
 ## Destroy
 
 ```bash
-terraform destroy   # type "yes"
-docker ps -a        # containers removed
-docker network ls   # app_net removed
+terraform destroy
 ```
